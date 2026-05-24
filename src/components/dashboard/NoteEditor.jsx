@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { useNotes } from '../../context/NotesContext';
-import { Trash2, Download, Clock, FileText, Sparkles } from 'lucide-react';
+import { Trash2, Download, Clock, FileText, Sparkles, ChevronDown } from 'lucide-react';
 import { motion as Motion } from 'framer-motion';
 
 export default function NoteEditor() {
-  const { activeNote, updateNote, deleteNote, downloadSingle } = useNotes();
+  const { activeNote, updateNote, deleteNote, downloadSingle, downloadSingleAsText, downloadSingleAsHTML } = useNotes();
+  const [showDownloadMenu, setShowDownloadMenu] = useState(false);
 
   const modules = {
     toolbar: [
@@ -68,16 +69,51 @@ export default function NoteEditor() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:pt-1">
-            <button
-              type="button"
-              onClick={() => downloadSingle(activeNote)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-              title="Download as .txt"
-              aria-label="Download note"
-            >
-              <Download className="h-5 w-5" />
-            </button>
+          <div className="flex shrink-0 items-center gap-2 sm:pt-1 relative">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowDownloadMenu(!showDownloadMenu)}
+                className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-600 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                title="Download options"
+                aria-label="Download note options"
+              >
+                <Download className="h-5 w-5" />
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              
+              {/* Download menu dropdown */}
+              {showDownloadMenu && (
+                <Motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="absolute right-0 top-12 z-50 w-48 rounded-lg border border-slate-200 bg-white shadow-lg"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadSingleAsHTML(activeNote);
+                      setShowDownloadMenu(false);
+                    }}
+                    className="block w-full px-4 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 first:rounded-t-lg"
+                  >
+                    📄 Download as HTML (with colors)
+                  </button>
+                  <div className="border-t border-slate-100" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadSingleAsText(activeNote);
+                      setShowDownloadMenu(false);
+                    }}
+                    className="block w-full px-4 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 last:rounded-b-lg"
+                  >
+                    📝 Download as Text (plain text)
+                  </button>
+                </Motion.div>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => deleteNote(activeNote._id)}
